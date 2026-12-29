@@ -12,25 +12,32 @@ import {
 } from 'react-native';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
+import { useAuth } from '../context/AuthContext';
 import theme from '../theme/theme';
 import { validateLoginForm } from '../utils/validations';
 
 const { colors, fonts, spacing, borderRadius, shadows } = theme;
 
 const LoginScreen = ({ onLogin, onForgotPassword, onRegister }) => {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [authError, setAuthError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const passwordInputRef = useRef(null);
 
   const clearError = (field) => {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
     }
+    if (authError) {
+      setAuthError('');
+    }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const { isValid, errors: validationErrors } = validateLoginForm({
       email,
       password,
@@ -40,8 +47,19 @@ const LoginScreen = ({ onLogin, onForgotPassword, onRegister }) => {
       return;
     }
     setErrors({});
-    if (onLogin) {
-      onLogin({ email: email.trim(), password });
+    setAuthError('');
+    setIsSubmitting(true);
+    try {
+      const credentials = { email: email.trim(), password };
+      if (onLogin) {
+        await onLogin(credentials);
+      } else {
+        await login(credentials);
+      }
+    } catch (error) {
+      setAuthError(error.message || 'Invalid email or password.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -112,7 +130,15 @@ const LoginScreen = ({ onLogin, onForgotPassword, onRegister }) => {
               <Text style={styles.forgotText}>Forgot Password?</Text>
             </TouchableOpacity>
 
-            <PrimaryButton title="Login" onPress={handleSubmit} />
+            {authError ? (
+              <Text style={styles.authError}>{authError}</Text>
+            ) : null}
+
+            <PrimaryButton
+              title="Login"
+              onPress={handleSubmit}
+              loading={isSubmitting}
+            />
           </View>
 
           {/* Register Link */}
@@ -186,6 +212,12 @@ const styles = StyleSheet.create({
     fontSize: fonts.size.sm,
     fontWeight: fonts.weight.semibold,
     color: colors.secondary,
+  },
+  authError: {
+    fontSize: fonts.size.sm,
+    color: colors.danger,
+    textAlign: 'center',
+    marginBottom: spacing.md,
   },
   footer: {
     flexDirection: 'row',
