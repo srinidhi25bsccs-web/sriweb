@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { FleetProvider } from './src/context/FleetContext';
 import AuthStack from './src/navigation/AuthStack';
 import AppStack from './src/navigation/AppStack';
 import theme from './src/theme/theme';
@@ -27,7 +28,9 @@ const RootNavigator = () => {
   return (
     <NavigationContainer>
       {isAuthenticated ? (
-        <AppStack onLogout={logout} />
+        <FleetProvider>
+          <AppStack onLogout={logout} />
+        </FleetProvider>
       ) : (
         <AuthStack />
       )}
