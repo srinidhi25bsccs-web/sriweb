@@ -1,16 +1,18 @@
-import React from 'react';
-import WelcomeScreen from './src/screens/WelcomeScreen';
+import React, { useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import AuthStack from './src/navigation/AuthStack';
+import AppStack from './src/navigation/AppStack';
 
 export default function App() {
-  const handleLogin = () => {
-    // Navigate to Login screen
-    console.log('Login pressed');
-  };
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  const handleRegister = () => {
-    // Navigate to Register screen
-    console.log('Register pressed');
-  };
-
-  return <WelcomeScreen onLogin={handleLogin} onRegister={handleRegister} />;
+  return (
+    <NavigationContainer>
+      {isAuthenticated ? (
+        <AppStack onLogout={() => setIsAuthenticated(false)} />
+      ) : (
+        <AuthStack onAuthenticate={() => setIsAuthenticated(true)} />
+      )}
+    </NavigationContainer>
+  );
 }
