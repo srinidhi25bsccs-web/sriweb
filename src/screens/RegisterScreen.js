@@ -12,12 +12,14 @@ import {
 } from 'react-native';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
+import { useAuth } from '../context/AuthContext';
 import theme from '../theme/theme';
 import { validateRegisterForm } from '../utils/validations';
 
 const { colors, fonts, spacing, borderRadius, shadows } = theme;
 
 const RegisterScreen = ({ onRegister, onLogin }) => {
+  const { register } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -27,6 +29,8 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [authError, setAuthError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const emailRef = useRef(null);
   const phoneRef = useRef(null);
@@ -38,9 +42,15 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
     }
+    if (authError) {
+      setAuthError('');
+    }
+    if (successMessage) {
+      setSuccessMessage('');
+    }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const { isValid, errors: validationErrors } = validateRegisterForm({
       name,
       email,
@@ -51,18 +61,29 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
     });
     if (!isValid) {
       setErrors(validationErrors);
+      setSuccessMessage('');
       return;
     }
     setErrors({});
-    if (onRegister) {
-      onRegister({
+    setAuthError('');
+    try {
+      const payload = {
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
         companyName: companyName.trim(),
         password,
         confirmPassword,
-      });
+      };
+      if (onRegister) {
+        await onRegister(payload);
+      } else {
+        await register(payload);
+      }
+      setSuccessMessage('Registration successful!');
+    } catch (error) {
+      setAuthError(error.message || 'Registration failed. Please try again.');
+      setSuccessMessage('');
     }
   };
 
@@ -188,6 +209,14 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
               onRightLabelPress={() => setShowConfirmPassword((prev) => !prev)}
             />
 
+            {authError ? (
+              <Text style={styles.authError}>{authError}</Text>
+            ) : null}
+
+            {successMessage ? (
+              <Text style={styles.successText}>{successMessage}</Text>
+            ) : null}
+
             <PrimaryButton
               title="Register"
               onPress={handleSubmit}
@@ -259,6 +288,18 @@ const styles = StyleSheet.create({
     ...shadows.md,
   },
   submitButton: {
+    marginTop: spacing.sm,
+  },
+  authError: {
+    fontSize: fonts.size.sm,
+    color: colors.danger,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+  },
+  successText: {
+    fontSize: fonts.size.sm,
+    color: colors.success,
+    textAlign: 'center',
     marginTop: spacing.sm,
   },
   footer: {
