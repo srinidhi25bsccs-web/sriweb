@@ -7,11 +7,20 @@ import {
   View,
 } from 'react-native';
 import PrimaryButton from '../components/PrimaryButton';
+import { useAuth } from '../context/AuthContext';
 import theme from '../theme/theme';
 
 const { colors, fonts, spacing, borderRadius, shadows } = theme;
 
 const DashboardScreen = ({ onLogout }) => {
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    if (onLogout) {
+      onLogout();
+    }
+  };
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
@@ -24,7 +33,7 @@ const DashboardScreen = ({ onLogout }) => {
           </Text>
         </View>
 
-        <PrimaryButton title="Logout" onPress={onLogout} />
+        <PrimaryButton title="Logout" onPress={handleLogout} />
       </View>
     </SafeAreaView>
   );
