@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import DashboardScreen from '../screens/DashboardScreen';
 import VehicleScreen from '../screens/VehicleScreen';
 import AddVehicleScreen from '../screens/AddVehicleScreen';
+import TripsScreen from '../screens/TripsScreen';
 import theme from '../theme/theme';
 
 const Stack = createNativeStackNavigator();
@@ -31,6 +32,11 @@ const AppStack = ({ onLogout }) => {
         options={({ route }) => ({
           title: route?.params?.vehicle ? 'Edit Vehicle' : 'Add Vehicle',
         })}
+      />
+      <Stack.Screen
+        name="Trips"
+        component={TripsScreen}
+        options={{ title: 'Trips' }}
       />
     </Stack.Navigator>
   );
