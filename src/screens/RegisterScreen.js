@@ -1,0 +1,236 @@
+import React, { useRef, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import InputField from '../components/InputField';
+import PrimaryButton from '../components/PrimaryButton';
+import theme from '../theme/theme';
+
+const { colors, fonts, spacing, borderRadius, shadows } = theme;
+
+const RegisterScreen = ({ onRegister, onLogin }) => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const emailRef = useRef(null);
+  const phoneRef = useRef(null);
+  const companyRef = useRef(null);
+  const passwordRef = useRef(null);
+  const confirmPasswordRef = useRef(null);
+
+  const handleSubmit = () => {
+    if (onRegister) {
+      onRegister({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        companyName: companyName.trim(),
+        password,
+        confirmPassword,
+      });
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.logoBadge}>
+              <Text style={styles.logoBadgeText}>FP</Text>
+            </View>
+            <Text style={styles.title}>Create Account</Text>
+            <Text style={styles.subtitle}>
+              Join FleetPulse to streamline your fleet operations
+            </Text>
+          </View>
+
+          {/* Form Card */}
+          <View style={styles.card}>
+            <InputField
+              label="Name"
+              placeholder="John Doe"
+              value={name}
+              onChangeText={setName}
+              autoCapitalize="words"
+              returnKeyType="next"
+              onSubmitEditing={() => emailRef.current?.focus()}
+            />
+
+            <InputField
+              ref={emailRef}
+              label="Email"
+              placeholder="you@company.com"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="next"
+              onSubmitEditing={() => phoneRef.current?.focus()}
+            />
+
+            <InputField
+              ref={phoneRef}
+              label="Phone"
+              placeholder="+1 555 012 3456"
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+              returnKeyType="next"
+              onSubmitEditing={() => companyRef.current?.focus()}
+            />
+
+            <InputField
+              ref={companyRef}
+              label="Company Name"
+              placeholder="Acme Logistics"
+              value={companyName}
+              onChangeText={setCompanyName}
+              autoCapitalize="words"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+            />
+
+            <InputField
+              ref={passwordRef}
+              label="Password"
+              placeholder="Create a password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              returnKeyType="next"
+              onSubmitEditing={() => confirmPasswordRef.current?.focus()}
+              rightLabel={showPassword ? 'Hide' : 'Show'}
+              onRightLabelPress={() => setShowPassword((prev) => !prev)}
+            />
+
+            <InputField
+              ref={confirmPasswordRef}
+              label="Confirm Password"
+              placeholder="Re-enter your password"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              secureTextEntry={!showConfirmPassword}
+              autoCapitalize="none"
+              returnKeyType="done"
+              onSubmitEditing={handleSubmit}
+              rightLabel={showConfirmPassword ? 'Hide' : 'Show'}
+              onRightLabelPress={() => setShowConfirmPassword((prev) => !prev)}
+            />
+
+            <PrimaryButton
+              title="Register"
+              onPress={handleSubmit}
+              style={styles.submitButton}
+            />
+          </View>
+
+          {/* Login Link */}
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Already have an account? </Text>
+            <TouchableOpacity onPress={onLogin}>
+              <Text style={styles.loginLink}>Login</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
+  logoBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+    ...shadows.sm,
+  },
+  logoBadgeText: {
+    color: colors.card,
+    fontSize: fonts.size.lg,
+    fontWeight: fonts.weight.bold,
+  },
+  title: {
+    fontSize: fonts.size['2xl'],
+    fontWeight: fonts.weight.bold,
+    color: colors.text,
+    marginBottom: spacing.xs,
+  },
+  subtitle: {
+    fontSize: fonts.size.sm,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: borderRadius.xl,
+    padding: spacing.lg,
+    ...shadows.md,
+  },
+  submitButton: {
+    marginTop: spacing.sm,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: spacing.xl,
+  },
+  footerText: {
+    fontSize: fonts.size.sm,
+    color: colors.textMuted,
+  },
+  loginLink: {
+    fontSize: fonts.size.sm,
+    fontWeight: fonts.weight.bold,
+    color: colors.primary,
+  },
+});
+
+export default RegisterScreen;
