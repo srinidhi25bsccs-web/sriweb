@@ -1,6 +1,7 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import DashboardScreen from '../screens/DashboardScreen';
+import VehicleScreen from '../screens/VehicleScreen';
 import theme from '../theme/theme';
 
 const Stack = createNativeStackNavigator();
@@ -16,8 +17,13 @@ const AppStack = ({ onLogout }) => {
       }}
     >
       <Stack.Screen name="Dashboard" options={{ title: 'FleetPulse' }}>
-        {() => <DashboardScreen onLogout={onLogout} />}
+        {(props) => <DashboardScreen {...props} onLogout={onLogout} />}
       </Stack.Screen>
+      <Stack.Screen
+        name="Vehicles"
+        component={VehicleScreen}
+        options={{ title: 'Vehicles' }}
+      />
     </Stack.Navigator>
   );
 };
