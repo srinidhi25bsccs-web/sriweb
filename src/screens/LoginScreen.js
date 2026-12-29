@@ -13,6 +13,7 @@ import {
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
 import theme from '../theme/theme';
+import { validateLoginForm } from '../utils/validations';
 
 const { colors, fonts, spacing, borderRadius, shadows } = theme;
 
@@ -20,9 +21,25 @@ const LoginScreen = ({ onLogin, onForgotPassword, onRegister }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState({});
   const passwordInputRef = useRef(null);
 
+  const clearError = (field) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+  };
+
   const handleSubmit = () => {
+    const { isValid, errors: validationErrors } = validateLoginForm({
+      email,
+      password,
+    });
+    if (!isValid) {
+      setErrors(validationErrors);
+      return;
+    }
+    setErrors({});
     if (onLogin) {
       onLogin({ email: email.trim(), password });
     }
@@ -57,7 +74,11 @@ const LoginScreen = ({ onLogin, onForgotPassword, onRegister }) => {
               label="Email"
               placeholder="you@company.com"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                clearError('email');
+              }}
+              error={errors.email}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -70,7 +91,11 @@ const LoginScreen = ({ onLogin, onForgotPassword, onRegister }) => {
               label="Password"
               placeholder="Enter your password"
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(text) => {
+                setPassword(text);
+                clearError('password');
+              }}
+              error={errors.password}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
               returnKeyType="done"

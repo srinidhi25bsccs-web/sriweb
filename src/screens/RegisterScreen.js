@@ -13,6 +13,7 @@ import {
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
 import theme from '../theme/theme';
+import { validateRegisterForm } from '../utils/validations';
 
 const { colors, fonts, spacing, borderRadius, shadows } = theme;
 
@@ -25,6 +26,7 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const emailRef = useRef(null);
   const phoneRef = useRef(null);
@@ -32,7 +34,26 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
   const passwordRef = useRef(null);
   const confirmPasswordRef = useRef(null);
 
+  const clearError = (field) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+  };
+
   const handleSubmit = () => {
+    const { isValid, errors: validationErrors } = validateRegisterForm({
+      name,
+      email,
+      phone,
+      companyName,
+      password,
+      confirmPassword,
+    });
+    if (!isValid) {
+      setErrors(validationErrors);
+      return;
+    }
+    setErrors({});
     if (onRegister) {
       onRegister({
         name: name.trim(),
@@ -74,7 +95,11 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
               label="Name"
               placeholder="John Doe"
               value={name}
-              onChangeText={setName}
+              onChangeText={(text) => {
+                setName(text);
+                clearError('name');
+              }}
+              error={errors.name}
               autoCapitalize="words"
               returnKeyType="next"
               onSubmitEditing={() => emailRef.current?.focus()}
@@ -85,7 +110,11 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
               label="Email"
               placeholder="you@company.com"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                clearError('email');
+              }}
+              error={errors.email}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -98,7 +127,11 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
               label="Phone"
               placeholder="+1 555 012 3456"
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={(text) => {
+                setPhone(text);
+                clearError('phone');
+              }}
+              error={errors.phone}
               keyboardType="phone-pad"
               returnKeyType="next"
               onSubmitEditing={() => companyRef.current?.focus()}
@@ -109,7 +142,11 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
               label="Company Name"
               placeholder="Acme Logistics"
               value={companyName}
-              onChangeText={setCompanyName}
+              onChangeText={(text) => {
+                setCompanyName(text);
+                clearError('companyName');
+              }}
+              error={errors.companyName}
               autoCapitalize="words"
               returnKeyType="next"
               onSubmitEditing={() => passwordRef.current?.focus()}
@@ -120,7 +157,11 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
               label="Password"
               placeholder="Create a password"
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(text) => {
+                setPassword(text);
+                clearError('password');
+              }}
+              error={errors.password}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
               returnKeyType="next"
@@ -134,7 +175,11 @@ const RegisterScreen = ({ onRegister, onLogin }) => {
               label="Confirm Password"
               placeholder="Re-enter your password"
               value={confirmPassword}
-              onChangeText={setConfirmPassword}
+              onChangeText={(text) => {
+                setConfirmPassword(text);
+                clearError('confirmPassword');
+              }}
+              error={errors.confirmPassword}
               secureTextEntry={!showConfirmPassword}
               autoCapitalize="none"
               returnKeyType="done"
