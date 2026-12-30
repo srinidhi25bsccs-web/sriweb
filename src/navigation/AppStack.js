@@ -5,6 +5,7 @@ import VehicleScreen from '../screens/VehicleScreen';
 import AddVehicleScreen from '../screens/AddVehicleScreen';
 import TripsScreen from '../screens/TripsScreen';
 import FuelMonitoringScreen from '../screens/FuelMonitoringScreen';
+import MaintenanceScreen from '../screens/MaintenanceScreen';
 import theme from '../theme/theme';
 
 const Stack = createNativeStackNavigator();
@@ -43,6 +44,11 @@ const AppStack = ({ onLogout }) => {
         name="Fuel"
         component={FuelMonitoringScreen}
         options={{ title: 'Fuel Monitoring' }}
+      />
+      <Stack.Screen
+        name="Maintenance"
+        component={MaintenanceScreen}
+        options={{ title: 'Maintenance' }}
       />
     </Stack.Navigator>
   );
