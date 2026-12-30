@@ -8,6 +8,7 @@ import FuelMonitoringScreen from '../screens/FuelMonitoringScreen';
 import MaintenanceScreen from '../screens/MaintenanceScreen';
 import DriverScreen from '../screens/DriverScreen';
 import DriverPerformanceScreen from '../screens/DriverPerformanceScreen';
+import LiveTrackingScreen from '../screens/LiveTrackingScreen';
 import theme from '../theme/theme';
 
 const Stack = createNativeStackNavigator();
@@ -61,6 +62,11 @@ const AppStack = ({ onLogout }) => {
         name="DriverPerformance"
         component={DriverPerformanceScreen}
         options={{ title: 'Driver Performance' }}
+      />
+      <Stack.Screen
+        name="Tracking"
+        component={LiveTrackingScreen}
+        options={{ title: 'Live Tracking' }}
       />
     </Stack.Navigator>
   );
